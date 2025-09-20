@@ -1,0 +1,56 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@model IEnumerable<SQL_Injection_Web.Models.Instrument>
+
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Instrumenten";
+    var qValue = (string)(ViewBag.Q ?? "");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">Instrumentenlijst</h2>
+    <small class="text-muted">Ingelogd als: <strong>@ViewBag.Username</strong></small>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" action="/Instruments/Index" class="row g-2 align-items-center">
+            <div class="col-sm-6 col-md-5">
+                <label class="visually-hidden" for="q">Zoek</label>
+                <input id="q" name="q" value="@qValue" class="form-control" placeholder="Zoek op naam of merk..." />
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">Filter</button>
+            </div>
+            <div class="col-12 mt-2">
+                <small class="text-muted">Raw SQL (educational purposes): <code>@ViewBag.RawSql</code></small>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Naam</th>
+                        <th>Categorie</th>
+                        <th>Merk</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var it in Model)
+                    {
+                        <tr>
+                            <td>@it.Name</td>
+                            <td>@it.Category</td>
+                            <td>@it.Brand</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
