@@ -23,9 +23,13 @@ namespace SQL_Injection_Web.Controllers
             using var conn = new SqlConnection(_cs);
             conn.Open();
 
-            var sql = $"SELECT id, username, role FROM dbo.users WHERE username = '{username}' AND password = '{password}';";
+            var sql = $"SELECT id, username, role FROM dbo.users WHERE username = @username AND password = @password;";
 
             using var cmd = new SqlCommand(sql, conn);
+            // Work with parameterized queries
+            cmd.Parameters.Add(new SqlParameter("@username", username));
+            cmd.Parameters.Add(new SqlParameter("@password", password));
+
             using var reader = cmd.ExecuteReader();
 
             if (reader.Read())

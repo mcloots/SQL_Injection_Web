@@ -19,12 +19,15 @@ namespace SQL_Injection_Web.Controllers
             var instruments = new List<Instrument>();
 
             using var conn = new SqlConnection(_cs);
+            // Work with a command so we can use parameters
+            var cmd = new SqlCommand();
             conn.Open();
 
             var whereClauses = new List<string>();
             if (!string.IsNullOrEmpty(q))
             {
-                whereClauses.Add($"name = '{q}'");
+                whereClauses.Add("name = @name");
+                cmd.Parameters.Add(new SqlParameter("@name", q.Trim()));
             }
 
             // Belangrijk: als de gebruiker géén admin is, filter admin-only items eruit
@@ -37,7 +40,9 @@ namespace SQL_Injection_Web.Controllers
             var where = whereClauses.Count > 0 ? "WHERE " + string.Join(" AND ", whereClauses) : "";
             var sql = $"SELECT id, name, category, brand, is_admin_only FROM dbo.instruments {where} ORDER BY name;";
 
-            using var cmd = new SqlCommand(sql, conn);
+            cmd.CommandText = sql;
+            cmd.Connection = conn;
+
             using var rdr = cmd.ExecuteReader();
             while (rdr.Read())
             {
